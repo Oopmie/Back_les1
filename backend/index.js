@@ -2,8 +2,9 @@ require('dotenv').config()
 const express = require("express")
 const cors = require("cors")
 const { Pool } = require("pg")
-const bcrypt = require("bcrypt")//перепроверить
-//reqieywduwu
+const bcrypt = require("bcrypt")
+const jwt = require("jsonwebtoken")
+
 
 const app = express()
 
@@ -72,7 +73,7 @@ app.post('/api/auth/register', async (req, res) => {
     }
 })
 
-app.post('/app/auth/login', async (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
     const { name_user, password } = req.body
 
     try {

@@ -11,6 +11,41 @@ function App() {
   const [userAge, setUserAge] = useState('')
   const [isError, setIsError] = useState(false)
   const [message, setMessage] = useState('')
+  const [loginUsername, setLoginUsername] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setMessage('');
+    setLoading(true);
+    setIsError(false);
+
+    try {
+      const response = await axios.post('http://localhost:3000/api/auth/login', {
+        name_user: loginUsername,
+        password: loginPassword,
+      });
+
+      const newToken = response.data.token;
+      onLogin?.(newToken);
+      setUser(response.data.user);
+      localStorage.setItem('token', newToken);
+
+      setMessage('✅ Вход успешен!');
+
+      setLoginUsername('');
+      setLoginPassword('');
+      navigate('/Page2')
+
+    } catch (error) {
+      setMessage(error.response?.data?.error || 'Ошибка входа');
+      setIsError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetch('http://localhost:3000/api/main')
@@ -60,22 +95,6 @@ function App() {
     }
   };
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setMessage('');
-    setLoading(true);
-    setIsError(false);
-
-    try {
-      const response = await axios.post('http://localhost:3000/api/auth/login',{
-        name_user: loginUsername,
-        password:loginPassword,
-      });
-
-      const newToken //продолжить
-    }
-  }
-
   return (
     <>
       <div>
@@ -123,11 +142,32 @@ function App() {
             <input
               type="text"
               placeholder='возраст'
-              value={password}
+              value={userAge}
               onChange={(e) => setUserAge(e.target.value)}
               required
             />
             <button type='submit'>send</button>
+          </form>
+        </div>
+      </div><div className="auth-container">
+        <div className="form-container">
+          <h3>Вход</h3>
+          <form onSubmit={handleLogin}>
+            <input
+              type="text"
+              placeholder="Логин"
+              value={loginUsername}
+              onChange={(e) => setLoginUsername(e.target.value)}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Пароль"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              required
+            />
+            <button type="submit" disabled={loading}>Войти</button>
           </form>
         </div>
       </div>
