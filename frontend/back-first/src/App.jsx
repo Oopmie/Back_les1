@@ -29,7 +29,6 @@ function App() {
       });
 
       const newToken = response.data.token;
-      onLogin?.(newToken);
       setUser(response.data.user);
       localStorage.setItem('token', newToken);
 
